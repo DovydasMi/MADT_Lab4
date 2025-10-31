@@ -18,6 +18,7 @@ import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
     private ListView listView;
+    private NoteAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,27 +38,26 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intentDelete);
         });
 
-        /*
-        ListView listview = findViewById(R.id.noteList);
-
-        ArrayList<String> items = new ArrayList<>(Arrays.asList("Apple", "Banana", "Orange"));
-
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, items);
-
-        listview.setAdapter(adapter);
-    */
         listView = findViewById(R.id.noteList);
 
-        List<Note> notes = NoteFileUtils.readNotes(this);
-
-        NoteAdapter adapter = new NoteAdapter(this, notes);
-        listView.setAdapter(adapter);
-
+        loadNotes();
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+    }
+
+    @Override
+    protected void onResume(){
+        super.onResume();
+        loadNotes();
+    }
+
+    private void loadNotes(){
+        List<Note> notes = NoteFileUtils.readNotes(this);
+        adapter = new NoteAdapter(this, notes);
+        listView.setAdapter(adapter);
     }
 }

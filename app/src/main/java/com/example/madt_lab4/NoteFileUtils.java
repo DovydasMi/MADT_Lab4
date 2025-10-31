@@ -42,4 +42,26 @@ public class NoteFileUtils {
         return notes;
     }
 
+    public static void deleteNote(Context context, String noteToDelete){
+        File file = new File(context.getFilesDir(), "notes.txt");
+        if (!file.exists()) return;
+
+        List<Note> notes = readNotes(context);
+        List<Note> updatedNotes = new ArrayList<>();
+
+        for(Note note : notes){
+            if(!note.getTitle().equals(noteToDelete)){
+                updatedNotes.add(note);
+            }
+        }
+
+        try (FileWriter writer = new FileWriter(file, false)){
+            for (Note n : updatedNotes){
+                writer.write(n.getTitle() + "::" + n.getContent() + "\n");
+            }
+        } catch (IOException e){
+            e.printStackTrace();
+        }
+    }
+
 }
